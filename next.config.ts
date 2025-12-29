@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    serverComponentsExternalPackages: ['whatsapp-web.js', 'puppeteer', 'fluent-ffmpeg'],
+  },
 };
 
 export default nextConfig;

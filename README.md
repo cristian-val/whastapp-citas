@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Appointment Manager SaaS
+
+A professional appointment management system for small service businesses (dentists, salons, clinics) with WhatsApp integration for automatic notifications.
+
+## Features
+
+- **Authentication**: Secure Firebase Auth with email/password
+- **Client Management**: Complete CRUD operations for your client database
+- **Appointment Scheduling**: Calendar-based appointment management with multiple statuses
+- **WhatsApp Integration**: Automatic notifications for confirmations, reminders, and follow-ups
+- **Message Queue**: Reliable message delivery with retry logic
+- **Analytics Dashboard**: Track appointments, messages, and business metrics
+- **Future-Proof Architecture**: Provider abstraction layer ready for WhatsApp Cloud API migration
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4
+- **Backend**: Firebase (Auth, Firestore, Cloud Functions)
+- **UI Components**: shadcn/ui
+- **WhatsApp**: Provider abstraction (Web → Cloud API ready)
+
+## Architecture Highlights
+
+### Data Models
+
+The application uses strongly-typed TypeScript models for all data:
+
+- **User**: Business owner account
+- **Client**: Customer records with contact information
+- **Appointment**: Scheduling with status tracking
+- **MessageQueue**: Reliable message delivery system
+- **WhatsAppConnection**: Connection state management
+- **BusinessStats**: Analytics and metrics
+
+### WhatsApp Provider Abstraction
+
+The system uses a factory pattern with a provider interface to support multiple WhatsApp implementations:
+
+```typescript
+interface WhatsAppProvider {
+  connect, disconnect, getConnectionStatus
+  sendMessage, generateQRCode
+}
+```
+
+**Current**: `WhatsAppWebProvider` (MVP implementation)
+**Future**: `WhatsAppCloudProvider` (ready for migration)
+
+Switch providers via environment variable: `WHATSAPP_PROVIDER=whatsapp-cloud`
+
+### Message Service
+
+Business logic layer that handles:
+- Message queuing with scheduled delivery
+- Automatic appointment notifications (confirmation, 24h reminder, 1h reminder)
+- Message template generation
+- Retry logic for failed messages
+- Status tracking (pending → sent → delivered → read)
+
+## Environment Variables
+
+Create a `.env.local` file with the following:
+
+```env
+# Firebase Configuration
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_domain.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_bucket.appspot.com
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+
+# WhatsApp Provider (optional, defaults to 'whatsapp-web')
+WHATSAPP_PROVIDER=whatsapp-web
+
+# WhatsApp Cloud API (for future use)
+# WHATSAPP_CLOUD_API_KEY=your_cloud_api_key
+# WHATSAPP_CLOUD_PHONE_NUMBER_ID=your_phone_number_id
+```
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Configure Firebase**:
+   - Create a Firebase project
+   - Enable Authentication (Email/Password)
+   - Create Firestore database
+   - Add environment variables
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Run development server**:
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. **Deploy** (optional):
+   ```bash
+   vercel deploy
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Firestore Collections
 
-## Learn More
+The application uses the following Firestore collections:
 
-To learn more about Next.js, take a look at the following resources:
+- `users` - Business owner accounts
+- `clients` - Customer database
+- `appointments` - Appointment records
+- `message_queue` - Pending and sent messages
+- `whatsapp_connections` - WhatsApp session management
+- `business_stats` - Daily analytics data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Future Enhancements
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- WhatsApp Cloud API migration
+- Payment integration
+- Multi-user/team support
+- Advanced analytics
+- Custom message templates
+- Client portal
+- Mobile app
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
